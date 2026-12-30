@@ -132,6 +132,7 @@ function render(items, brief, now = new Date()) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/motion.css">
 <title>World Briefing | Amaan Naik</title>
 <meta name="description" content="World news, under-reported stories and tech, rebuilt three times a day.">
 <style>
