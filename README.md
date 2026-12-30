@@ -4,8 +4,11 @@ An automatic briefing on world affairs, rebuilt three times a day.
 
 **[Read it](https://sloth-zip.github.io/Geopolitical-advice/)**
 
-- Headlines from BBC, Al Jazeera, DW, France 24, The Guardian, The Hindu, NPR and UN News
+- Headlines from world, specialist, tech and science outlets
 - The latest story from every part of the world
+- **Under the radar:** stories the big outlets are not headlining
+- A tech and science section
+- Save stories to read later
 - Stories that several outlets report are shown first
 - Filter by region, topic or any word
 - Short pointers on why a topic can matter
