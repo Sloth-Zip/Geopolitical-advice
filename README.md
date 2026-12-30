@@ -8,7 +8,7 @@ An automatic briefing on world affairs, rebuilt three times a day.
 - The latest story from every part of the world
 - **Under the radar:** stories the big outlets are not headlining
 - A tech and science section
-- Save stories to read later
+- Save stories to read later, share them, or listen to the top stories
 - Stories that several outlets report are shown first
 - Filter by region, topic or any word
 - Short pointers on why a topic can matter

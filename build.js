@@ -113,7 +113,7 @@ function render(items, brief, now = new Date()) {
 <div class="meta"><span class="chip">${escape(i.regions[0] || i.topics[0] || "World")}</span><span>${ago(i.when)}</span></div>
 <h3><a ${link(i)}>${escape(i.title)}</a></h3>
 <p>${escape(i.summary)}</p>
-<div class="meta"><span>${escape(i.sources ? i.sources.join(" · ") : i.source)}</span><button type="button" class="save" data-u="${escape(i.link)}" aria-pressed="false" aria-label="Save story">☆</button></div></article>`;
+<div class="meta"><span>${escape(i.sources ? i.sources.join(" · ") : i.source)}</span><button type="button" class="save" data-u="${escape(i.link)}" aria-pressed="false" aria-label="Save story">☆</button><button type="button" class="save share" data-u="${escape(i.link)}" aria-label="Share story">↗</button></div></article>`;
   const select = (id, label, names) => `<select id="${id}" aria-label="${label}"><option value="">${label}: all</option>${names.map((n) => `<option>${n}</option>`).join("")}</select>`;
   const world = items.filter((i) => i.kind !== "tech");
   const top = topStories(world, 5);
@@ -178,6 +178,7 @@ input[type="search"] { flex: 1 1 220px; min-width: 0; }
 <a href="/">&lsaquo; Portfolio</a>
 <h1>World <span>Briefing</span></h1>
 <p class="soft">Updated ${escape(time(now, { dateStyle: "full", timeStyle: "short" }))} IST · ${items.length} stories · ${new Set(items.map((i) => i.source)).size} outlets</p>
+<p><button type="button" class="more" id="listen" style="margin:0 0 6px" hidden>&#128266; Listen to the top stories</button></p>
 <nav aria-label="Sections"><a href="#radar">Under the radar</a><a href="#tech">Tech and science</a><a href="#top">Big stories</a><a href="#map">Hot spots</a><a href="#every">All stories</a></nav>
 ${lead ? `<a class="lead" ${link(lead)}><small>Lead story · ${escape(lead.sources ? lead.sources.length + " outlets" : lead.source)}</small><strong>${escape(lead.title)}</strong><span>${escape(lead.summary)}</span></a>` : ""}
 ${bullets ? `<section class="box"><h2>Today in short</h2><ul>${bullets}</ul><small class="soft">Written by AI from the headlines. Check the sources before relying on it.</small></section>` : ""}
@@ -198,7 +199,7 @@ const $ = (id) => document.getElementById(id);
 let saved = [], limit = 24;
 try { saved = JSON.parse(localStorage.getItem("briefing.saved")) || []; } catch (e) {}
 function stars() {
-  for (const b of document.querySelectorAll(".save")) { const on = saved.includes(b.dataset.u); b.textContent = on ? "★" : "☆"; b.setAttribute("aria-pressed", on); }
+  for (const b of document.querySelectorAll(".save:not(.share)")) { const on = saved.includes(b.dataset.u); b.textContent = on ? "★" : "☆"; b.setAttribute("aria-pressed", on); }
 }
 function filter() {
   const q = $("q").value.toLowerCase(), r = $("r").value, t = $("t").value, only = $("s").checked;
@@ -214,6 +215,13 @@ function filter() {
 for (const id of ["q", "r", "t", "s"]) $(id).oninput = () => { limit = 24; filter(); };
 $("more").onclick = () => { limit += 24; filter(); };
 document.addEventListener("click", (e) => {
+  const share = e.target.closest(".share");
+  if (share) {
+    const title = share.closest("article").querySelector("h3").textContent, url = share.dataset.u;
+    if (navigator.share) navigator.share({ title, url }).catch(() => {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => { share.textContent = "✓"; setTimeout(() => { share.textContent = "↗"; }, 1500); }, () => {});
+    return;
+  }
   const star = e.target.closest(".save"), bar = e.target.closest("[data-go]");
   if (star) {
     const u = star.dataset.u;
@@ -225,6 +233,19 @@ document.addEventListener("click", (e) => {
 });
 stars();
 filter();
+if (window.speechSynthesis) {
+  const b = $("listen"), label = b.textContent;
+  b.hidden = false;
+  speechSynthesis.cancel();
+  b.onclick = () => {
+    if (speechSynthesis.speaking) { speechSynthesis.cancel(); b.textContent = label; return; }
+    const titles = [...document.querySelectorAll(".lead strong, #top h3, #radar h3")].slice(0, 10).map((x) => x.textContent);
+    const talk = new SpeechSynthesisUtterance("Here are the top stories. " + titles.join(". "));
+    talk.onend = () => { b.textContent = label; };
+    speechSynthesis.speak(talk);
+    b.textContent = "Stop listening";
+  };
+}
 </script>
 <script src="/fx.js" defer></script>
 </body>
